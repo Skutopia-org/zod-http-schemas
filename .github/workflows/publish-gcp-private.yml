@@ -16,6 +16,9 @@ jobs:
   publish:
     if: github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'chore(release)')
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,7 +48,8 @@ jobs:
         name: 'Authenticate to Google Cloud'
         uses: 'google-github-actions/auth@v2'
         with:
-          credentials_json: '${{ secrets.NPM_GCLOUD_SERVICE_KEY }}'
+          workload_identity_provider: projects/283961125124/locations/global/workloadIdentityPools/github-actions/providers/github
+          service_account: circleci-executor@skutopia.iam.gserviceaccount.com
       
       - name: Configure npm auth for Artifact Registry
         run: |
